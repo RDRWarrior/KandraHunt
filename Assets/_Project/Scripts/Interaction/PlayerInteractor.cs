@@ -1,0 +1,160 @@
+using CosmereHunt.UI;
+using UnityEngine;
+
+namespace CosmereHunt.Interaction
+{
+    public class PlayerInteractor : MonoBehaviour
+    {
+        [Header("Interaction")]
+        public float interactRange = 2.5f;
+        public KeyCode interactKey = KeyCode.E;
+
+        [Header("UI (optional)")]
+        public InteractionUI interactionUI;
+
+        private InteractableNode currentNode;
+        private float holdTimer;
+
+        public Tasks.LocalTaskRunner taskRunner;
+
+        public EndScreenUI endScreenUI;
+
+        private void Update()
+        {
+            FindNode();
+
+            // Not near anything interactable
+            if (currentNode == null)
+            {
+                holdTimer = 0f;
+
+                if (interactionUI != null)
+                {
+                    interactionUI.HidePrompt();
+                    interactionUI.HideBar();
+                    interactionUI.ResetProgress();
+                }
+
+                return;
+            }
+
+            // Near a node
+            if (interactionUI != null)
+            {
+                interactionUI.ShowPrompt("Hold E to interact");
+            }
+
+            // Holding interaction
+            if (Input.GetKey(interactKey) && currentNode.CanInteract())
+            {
+                holdTimer += Time.deltaTime;
+
+                if (interactionUI != null)
+                {
+                    interactionUI.ShowBar();
+                    interactionUI.SetProgress01(holdTimer / currentNode.interactionDuration);
+                }
+
+                if (holdTimer >= currentNode.interactionDuration)
+                {
+                    CompleteInteraction();
+                }
+            }
+            else
+            {
+                // Not holding E (or node not interactable)
+                holdTimer = 0f;
+
+                if (interactionUI != null)
+                {
+                    interactionUI.HideBar();
+                    interactionUI.ResetProgress();
+                }
+            }
+        }
+
+        private void FindNode()
+        {
+            currentNode = null;
+
+            Collider[] hits = Physics.OverlapSphere(transform.position, interactRange);
+            foreach (var hit in hits)
+            {
+                var node = hit.GetComponent<InteractableNode>();
+                if (node == null) continue;
+                if (!node.CanInteract()) continue;
+
+                // If taskRunner exists, only allow nodes that are currently assigned
+                if (taskRunner != null && !taskRunner.IsNodeAssigned(node.nodeId))
+                    continue;
+
+                currentNode = node;
+                return;
+            }
+        }
+
+
+        private void CompleteInteraction()
+        {
+            bool countedAsTask = false;
+
+            if (taskRunner != null)
+            {
+                countedAsTask = taskRunner.TryCompleteByNode(currentNode.nodeId);
+
+                if (!countedAsTask)
+                {
+                    Debug.Log($"Interacted with '{currentNode.nodeId}', but it is not one of your assigned tasks.");
+                    holdTimer = 0f;
+
+                    if (interactionUI != null)
+                    {
+                        interactionUI.HideBar();
+                        interactionUI.ResetProgress();
+                    }
+                    return; // IMPORTANT: do not mark node complete
+                }
+            }
+            else
+            {
+                // No task system: treat as always successful for now
+                countedAsTask = true;
+            }
+
+            // Success (either matched task, or no taskRunner)
+            currentNode.SetBusy(true);
+            Debug.Log($"Completed interaction at node: {currentNode.nodeId}");
+
+            if (taskRunner != null && taskRunner.AllComplete())
+            {
+                Debug.Log("All tasks complete! (Win condition placeholder)");
+
+                if (endScreenUI != null)
+                {
+                    endScreenUI.ShowWin();
+                }
+                else
+                {
+                    Debug.LogError("PlayerInteractor: endScreenUI reference is NOT assigned.");
+                }
+            }
+
+
+            holdTimer = 0f;
+
+            if (interactionUI != null)
+            {
+                interactionUI.HideBar();
+                interactionUI.ResetProgress();
+            }
+        }
+
+
+        // Optional: visualize interact range in Scene view
+        private void OnDrawGizmosSelected()
+        {
+            Gizmos.color = Color.yellow;
+            Gizmos.DrawWireSphere(transform.position, interactRange);
+        }
+    }
+}

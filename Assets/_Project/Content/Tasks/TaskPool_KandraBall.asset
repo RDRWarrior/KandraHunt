@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 741f279027d85a543b37e8aab72e0a44, type: 3}
+  m_Name: TaskPool_KandraBall
+  m_EditorClassIdentifier: 
+  tasks:
+  - {fileID: 11400000, guid: 535d63d417f41db47b3baa077684280a, type: 2}
+  - {fileID: 11400000, guid: d0fb5a3ba1230014099640b06a6b9842, type: 2}
+  - {fileID: 11400000, guid: 122ae61971b641e43a4608ad0c61edc5, type: 2}
+  - {fileID: 11400000, guid: 671ecc1979e81834392dafd03f76ef1f, type: 2}
+  - {fileID: 11400000, guid: 69388e5347da17647b884af61934282b, type: 2}
+  - {fileID: 11400000, guid: 761eef106f5377041878b59469e23bd4, type: 2}
+  - {fileID: 11400000, guid: 581679f2e34c12542ac65234d595010c, type: 2}
+  - {fileID: 11400000, guid: 164b20f52b7e53e4da18752fc99f903c, type: 2}
+  - {fileID: 11400000, guid: 7c0ebc862efec8d459b033e10cfdafe6, type: 2}
+  - {fileID: 11400000, guid: 8a100c1cacf845f46907632f24628f59, type: 2}
+  - {fileID: 11400000, guid: 97c80cc9009fd5642b79f92189069577, type: 2}
+  - {fileID: 11400000, guid: b727d50d2dcff0b4b95d8fe4696100ef, type: 2}
+  - {fileID: 11400000, guid: 40362ce7800e4514196abe5fe8823213, type: 2}
+  - {fileID: 11400000, guid: 0f715600e5ca55149acb4dd794d62380, type: 2}
