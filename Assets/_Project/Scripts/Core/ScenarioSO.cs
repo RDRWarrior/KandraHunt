@@ -11,7 +11,7 @@ namespace CosmereHunt.Core
 
         [Header("Scene")]
         [Tooltip("Scene name must be in Build Settings.")]
-        public string sceneName = "Ballroom_Cross_v1";
+        public string sceneName = "Ballroom_Cross_V1";
 
         [Header("Roles")]
         public RoleSO hunterRole;

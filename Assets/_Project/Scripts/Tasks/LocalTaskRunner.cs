@@ -5,7 +5,7 @@ namespace CosmereHunt.Tasks
 {
     public class LocalTaskRunner : MonoBehaviour
     {
-        [Header("Config")]
+        [Header("Config (DEV ONLY if no ScenarioManager)")]
         public TaskPoolSO pool;
         public int tasksToAssign = 7;
 
@@ -13,11 +13,63 @@ namespace CosmereHunt.Tasks
         public List<TaskDefinitionSO> assigned = new List<TaskDefinitionSO>();
         public HashSet<TaskDefinitionSO> completed = new HashSet<TaskDefinitionSO>();
 
+        public System.Action OnTasksAssigned;
+        public System.Action OnTasksChanged;
+
         private void Start()
         {
+            var sm = CosmereHunt.Core.ScenarioManager.Instance;
+
+            // STRICT MODE: if ScenarioManager exists, we MUST use MatchConfig
+            if (sm != null)
+            {
+                if (sm.CurrentMatchConfig == null)
+                {
+                    Debug.LogError("[LocalTaskRunner] ScenarioManager exists but CurrentMatchConfig is null. " +
+                                   "Match cannot start. Did you launch without selecting a scenario?");
+                    enabled = false;
+                    return;
+                }
+
+                // Role gate (Beta-1): Hunters do not receive tasks
+                if (sm != null && sm.SelectedLocalRole != null &&
+                    sm.SelectedLocalRole.teamType == CosmereHunt.Core.TeamType.Hunter)
+                {
+                    Debug.Log("[LocalTaskRunner] Hunter role detected. Disabling task assignment.");
+                    enabled = false;
+                    return;
+                }
+
+                // Pull from config
+                tasksToAssign = sm.CurrentMatchConfig.tasksPerHunted;
+
+                // Prefer config task pool over inspector-assigned pool
+                if (sm.CurrentMatchConfig.taskPool != null)
+                    pool = sm.CurrentMatchConfig.taskPool;
+
+                if (pool == null)
+                {
+                    Debug.LogError("[LocalTaskRunner] No TaskPoolSO available. " +
+                                   "Assign it in ScenarioSO (recommended) or in MatchConfig.");
+                    enabled = false;
+                    return;
+                }
+            }
+            else
+            {
+                // No ScenarioManager in scene (direct scene play). Inspector values are allowed for dev testing.
+                if (pool == null)
+                {
+                    Debug.LogError("[LocalTaskRunner] No ScenarioManager found AND pool is not assigned in inspector.");
+                    enabled = false;
+                    return;
+                }
+            }
+
             AssignTasks();
-            Debug.Log($"Assigned {assigned.Count} tasks.");
+            Debug.Log($"[LocalTaskRunner] Assigned {assigned.Count} tasks (tasksToAssign={tasksToAssign}).");
         }
+
 
         public void AssignTasks()
         {
@@ -41,6 +93,9 @@ namespace CosmereHunt.Tasks
             int count = Mathf.Min(tasksToAssign, temp.Count);
             for (int i = 0; i < count; i++)
                 assigned.Add(temp[i]);
+
+            OnTasksAssigned?.Invoke();
+            OnTasksChanged?.Invoke();
         }
 
         public bool TryCompleteByNode(string nodeId)
@@ -58,6 +113,7 @@ namespace CosmereHunt.Tasks
                 if (t.targetId == nodeId)
                 {
                     completed.Add(t);
+                    OnTasksChanged?.Invoke();
                     Debug.Log($"Task complete: {t.displayName} ({completed.Count}/{assigned.Count})");
                     return true;
                 }

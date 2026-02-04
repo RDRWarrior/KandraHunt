@@ -16,5 +16,5 @@ MonoBehaviour:
   displayName: Overhear Noble
   durationSeconds: 16
   targetType: 0
-  targetId: Noble_01
+  targetId: conversation
   locationHint: 

@@ -17,6 +17,11 @@ namespace CosmereHunt.UI
         [Header("Optional UI Feedback")]
         public TMP_Text selectedRoleLabel;
 
+        [Header("Selection Visuals")]
+        public GameObject kandraSelectedGlow;
+        public GameObject inquisitorSelectedGlow;
+
+
         private void Awake()
         {
             if (scenarioManager == null) scenarioManager = FindObjectOfType<ScenarioManager>();
@@ -24,7 +29,7 @@ namespace CosmereHunt.UI
             if (pickKandraButton != null) pickKandraButton.onClick.AddListener(PickKandra);
             if (pickInquisitorButton != null) pickInquisitorButton.onClick.AddListener(PickInquisitor);
 
-            RefreshLabel();
+            RefreshUI();
         }
 
         public void PickKandra()
@@ -33,7 +38,7 @@ namespace CosmereHunt.UI
 
             // Hunted = Kandra
             scenarioManager.SelectLocalRole(scenarioManager.SelectedScenario.huntedRole);
-            RefreshLabel();
+            RefreshUI();
         }
 
         public void PickInquisitor()
@@ -42,17 +47,33 @@ namespace CosmereHunt.UI
 
             // Hunter = Inquisitor
             scenarioManager.SelectLocalRole(scenarioManager.SelectedScenario.hunterRole);
-            RefreshLabel();
+            RefreshUI();
         }
 
-        private void RefreshLabel()
+        private void RefreshUI()
         {
-            if (selectedRoleLabel == null || scenarioManager == null) return;
+            // Update label (optional; you currently don't assign it, so it will do nothing)
+            if (selectedRoleLabel != null && scenarioManager != null)
+            {
+                var role = scenarioManager.SelectedLocalRole;
+                selectedRoleLabel.text = role == null
+                    ? "Role: (none)"
+                    : $"Role: {role.displayName} ({role.teamType})";
+            }
 
-            var role = scenarioManager.SelectedLocalRole;
-            selectedRoleLabel.text = role == null
-                ? "Role: (none)"
-                : $"Role: {role.displayName} ({role.teamType})";
+            // Update glow visuals
+            if (scenarioManager == null || scenarioManager.SelectedScenario == null)
+            {
+                if (kandraSelectedGlow != null) kandraSelectedGlow.SetActive(false);
+                if (inquisitorSelectedGlow != null) inquisitorSelectedGlow.SetActive(false);
+                return;
+            }
+
+            bool kandraSelected = scenarioManager.SelectedLocalRole == scenarioManager.SelectedScenario.huntedRole;
+            bool inquisitorSelected = scenarioManager.SelectedLocalRole == scenarioManager.SelectedScenario.hunterRole;
+
+            if (kandraSelectedGlow != null) kandraSelectedGlow.SetActive(kandraSelected);
+            if (inquisitorSelectedGlow != null) inquisitorSelectedGlow.SetActive(inquisitorSelected);
         }
 
         private bool EnsureScenario()

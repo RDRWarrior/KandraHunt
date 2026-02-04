@@ -1,10 +1,14 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using CosmereHunt.Core;
 
 public class EndScreenUI : MonoBehaviour
 {
     [Header("Refs")]
     public CanvasGroup group;
+
+    [Header("Optional Text")]
+    public TMPro.TMP_Text messageText;
 
     private void Reset()
     {
@@ -19,16 +23,35 @@ public class EndScreenUI : MonoBehaviour
 
     public void ShowWin()
     {
-        Debug.Log($"[EndScreenUI] ShowWin on {name}. (before) alpha={group.alpha} interactable={group.interactable}");
+        ShowResult(MatchResult.KandraWin);
+    }
+
+    public void ShowResult(MatchResult result)
+    {
+        if (group == null)
+        {
+            Debug.LogError("[EndScreenUI] CanvasGroup missing.");
+            return;
+        }
 
         group.alpha = 1f;
         group.interactable = true;
         group.blocksRaycasts = true;
 
+        if (messageText != null)
+        {
+            messageText.text = result switch
+            {
+                MatchResult.KandraWin => "Kandra Win!",
+                MatchResult.KandraLoss_Time => "Kandra Lose - Time Expired",
+                _ => "Match Ended"
+            };
+        }
+
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
 
-        Debug.Log($"[EndScreenUI] (after) alpha={group.alpha} interactable={group.interactable}");
+        Debug.Log($"[EndScreenUI] ShowResult: {result}");
     }
 
     public void Hide()
@@ -41,6 +64,8 @@ public class EndScreenUI : MonoBehaviour
 
     public void ReturnToLobby()
     {
-        SceneManager.LoadScene("MainMenu");
+        // IMPORTANT: undo the global freeze
+        Time.timeScale = 1f;
+        SceneManager.LoadScene("MainMenuV2");
     }
 }

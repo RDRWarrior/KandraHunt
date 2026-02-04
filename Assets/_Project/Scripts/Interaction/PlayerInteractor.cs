@@ -1,5 +1,6 @@
 using CosmereHunt.UI;
 using UnityEngine;
+using CosmereHunt.Core;
 
 namespace CosmereHunt.Interaction
 {
@@ -122,22 +123,18 @@ namespace CosmereHunt.Interaction
             }
 
             // Success (either matched task, or no taskRunner)
-            currentNode.SetBusy(true);
+            currentNode.MarkUsed();
             Debug.Log($"Completed interaction at node: {currentNode.nodeId}");
 
             if (taskRunner != null && taskRunner.AllComplete())
             {
-                Debug.Log("All tasks complete! (Win condition placeholder)");
-
-                if (endScreenUI != null)
-                {
-                    endScreenUI.ShowWin();
-                }
+                Debug.Log("All tasks complete! Ending match via MatchStateController.");
+                if (MatchStateController.Instance != null)
+                    MatchStateController.Instance.EndMatch(MatchResult.KandraWin);
                 else
-                {
-                    Debug.LogError("PlayerInteractor: endScreenUI reference is NOT assigned.");
-                }
+                    Debug.LogError("PlayerInteractor: MatchStateController.Instance is missing in scene.");
             }
+
 
 
             holdTimer = 0f;
