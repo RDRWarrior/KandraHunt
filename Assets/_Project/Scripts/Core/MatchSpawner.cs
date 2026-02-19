@@ -59,6 +59,8 @@ namespace CosmereHunt.Core
             }
 
             TeleportPlayer(player, chosen.position, chosen.rotation);
+            ApplyRoleTag(player);
+
             Debug.Log($"[MatchSpawner] Spawned {sm.SelectedLocalRole.displayName} at {chosen.name}");
 
             if (sm.CurrentMatchConfig == null)
@@ -66,6 +68,19 @@ namespace CosmereHunt.Core
                 Debug.LogError("[MatchSpawner] CurrentMatchConfig missing. Did you start from MainMenuV2?");
                 return;
             }
+        }
+
+        private void ApplyRoleTag(GameObject p)
+        {
+            if (p == null) return;
+
+            var sm = ScenarioManager.Instance;
+            if (sm == null || sm.SelectedLocalRole == null) return;
+
+            if (sm.SelectedLocalRole.teamType == TeamType.Hunter)
+                p.tag = "Inquisitor";
+            else
+                p.tag = "Untagged";
         }
 
         private static Transform PickSpawn(Transform[] spawns)
@@ -76,7 +91,6 @@ namespace CosmereHunt.Core
 
         private static void TeleportPlayer(GameObject p, Vector3 pos, Quaternion rot)
         {
-            // If using CharacterController, disable it briefly to avoid collision issues.
             var cc = p.GetComponent<CharacterController>();
             if (cc != null) cc.enabled = false;
 

@@ -1,5 +1,5 @@
-using CosmereHunt.UI;
 using UnityEngine;
+using UnityInput = UnityEngine.Input;
 using CosmereHunt.Core;
 
 namespace CosmereHunt.Interaction
@@ -16,9 +16,8 @@ namespace CosmereHunt.Interaction
         private InteractableNode currentNode;
         private float holdTimer;
 
-        public Tasks.LocalTaskRunner taskRunner;
-
-        public EndScreenUI endScreenUI;
+        public CosmereHunt.Tasks.LocalTaskRunner taskRunner;
+        public CosmereHunt.UI.EndScreenUI endScreenUI;
 
         private void Update()
         {
@@ -28,14 +27,12 @@ namespace CosmereHunt.Interaction
             if (currentNode == null)
             {
                 holdTimer = 0f;
-
                 if (interactionUI != null)
                 {
                     interactionUI.HidePrompt();
                     interactionUI.HideBar();
                     interactionUI.ResetProgress();
                 }
-
                 return;
             }
 
@@ -46,9 +43,26 @@ namespace CosmereHunt.Interaction
             }
 
             // Holding interaction
-            if (Input.GetKey(interactKey) && currentNode.CanInteract())
+            if (UnityInput.GetKey(interactKey) && currentNode.CanInteract())
             {
-                holdTimer += Time.deltaTime;
+                float speedMult = 1f;
+
+                // Blessing modifier
+                var mods = GetComponent<CosmereHunt.Blessings.IKandraModifiers>();
+                if (mods != null)
+                    speedMult = Mathf.Max(0.01f, mods.TaskSpeedMultiplier);
+
+                // Ensure only Kandra benefit (multiplayer safe)
+                var sm = ScenarioManager.Instance;
+                bool isKandra =
+                    sm != null &&
+                    sm.SelectedLocalRole != null &&
+                    sm.SelectedLocalRole.teamType == TeamType.Hunted;
+
+                if (!isKandra)
+                    speedMult = 1f;
+
+                holdTimer += Time.deltaTime * speedMult;
 
                 if (interactionUI != null)
                 {
@@ -65,7 +79,6 @@ namespace CosmereHunt.Interaction
             {
                 // Not holding E (or node not interactable)
                 holdTimer = 0f;
-
                 if (interactionUI != null)
                 {
                     interactionUI.HideBar();
@@ -77,7 +90,6 @@ namespace CosmereHunt.Interaction
         private void FindNode()
         {
             currentNode = null;
-
             Collider[] hits = Physics.OverlapSphere(transform.position, interactRange);
             foreach (var hit in hits)
             {
@@ -94,7 +106,6 @@ namespace CosmereHunt.Interaction
             }
         }
 
-
         private void CompleteInteraction()
         {
             bool countedAsTask = false;
@@ -106,8 +117,8 @@ namespace CosmereHunt.Interaction
                 if (!countedAsTask)
                 {
                     Debug.Log($"Interacted with '{currentNode.nodeId}', but it is not one of your assigned tasks.");
-                    holdTimer = 0f;
 
+                    holdTimer = 0f;
                     if (interactionUI != null)
                     {
                         interactionUI.HideBar();
@@ -135,10 +146,7 @@ namespace CosmereHunt.Interaction
                     Debug.LogError("PlayerInteractor: MatchStateController.Instance is missing in scene.");
             }
 
-
-
             holdTimer = 0f;
-
             if (interactionUI != null)
             {
                 interactionUI.HideBar();
@@ -146,12 +154,25 @@ namespace CosmereHunt.Interaction
             }
         }
 
-
         // Optional: visualize interact range in Scene view
         private void OnDrawGizmosSelected()
         {
             Gizmos.color = Color.yellow;
             Gizmos.DrawWireSphere(transform.position, interactRange);
+        }
+
+        public void ForceCancelInteraction()
+        {
+            // Hard reset any held interaction state
+            holdTimer = 0f;
+            currentNode = null;
+
+            if (interactionUI != null)
+            {
+                interactionUI.HideBar();
+                interactionUI.ResetProgress();
+                interactionUI.HidePrompt();
+            }
         }
     }
 }

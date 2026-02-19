@@ -3,7 +3,6 @@ using CosmereHunt.Tasks;
 
 namespace CosmereHunt.Core
 {
-    /// Runtime settings for the current match. Copied from Scenario defaults and overridden by Lobby UI.
     public class MatchConfig
     {
         public ScenarioSO scenario;
@@ -19,6 +18,10 @@ namespace CosmereHunt.Core
         public float inspectedRemainsDespawnSeconds;
 
         public TaskPoolSO taskPool;
+
+        // Canonical aliases (use these in gameplay code)
+        public int KnifeStrikes => knifeStabsPerHunter;
+        public int KnifeDurability => knifeStabsPerHunter;
 
         public static MatchConfig FromScenario(ScenarioSO s)
         {

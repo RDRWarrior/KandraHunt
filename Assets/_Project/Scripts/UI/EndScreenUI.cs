@@ -2,70 +2,74 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using CosmereHunt.Core;
 
-public class EndScreenUI : MonoBehaviour
+namespace CosmereHunt.UI
 {
-    [Header("Refs")]
-    public CanvasGroup group;
-
-    [Header("Optional Text")]
-    public TMPro.TMP_Text messageText;
-
-    private void Reset()
+    public class EndScreenUI : MonoBehaviour
     {
-        group = GetComponent<CanvasGroup>();
-    }
+        [Header("Refs")]
+        public CanvasGroup group;
 
-    private void Awake()
-    {
-        if (group == null) group = GetComponent<CanvasGroup>();
-        Hide(); // start hidden, but object stays active
-    }
+        [Header("Optional Text")]
+        public TMPro.TMP_Text messageText;
 
-    public void ShowWin()
-    {
-        ShowResult(MatchResult.KandraWin);
-    }
-
-    public void ShowResult(MatchResult result)
-    {
-        if (group == null)
+        private void Reset()
         {
-            Debug.LogError("[EndScreenUI] CanvasGroup missing.");
-            return;
+            group = GetComponent<CanvasGroup>();
         }
 
-        group.alpha = 1f;
-        group.interactable = true;
-        group.blocksRaycasts = true;
-
-        if (messageText != null)
+        private void Awake()
         {
-            messageText.text = result switch
+            if (group == null) group = GetComponent<CanvasGroup>();
+            Hide(); // start hidden, but object stays active
+        }
+
+        public void ShowWin()
+        {
+            ShowResult(MatchResult.KandraWin);
+        }
+
+        public void ShowResult(MatchResult result)
+        {
+            if (group == null)
             {
-                MatchResult.KandraWin => "Kandra Win!",
-                MatchResult.KandraLoss_Time => "Kandra Lose - Time Expired",
-                _ => "Match Ended"
-            };
+                Debug.LogError("[EndScreenUI] CanvasGroup missing.");
+                return;
+            }
+
+            group.alpha = 1f;
+            group.interactable = true;
+            group.blocksRaycasts = true;
+
+            if (messageText != null)
+            {
+                messageText.text = result switch
+                {
+                    MatchResult.KandraWin => "Kandra Win!",
+                    MatchResult.KandraLoss_Time => "Kandra Lose - Time Expired",
+                    MatchResult.KandraLoss_Caught => "Kandra Lose - Caught",
+                    _ => "Match Ended"
+                };
+            }
+
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+
+            Debug.Log($"[EndScreenUI] ShowResult: {result}");
         }
 
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
+        public void Hide()
+        {
+            if (group == null) return;
+            group.alpha = 0f;
+            group.interactable = false;
+            group.blocksRaycasts = false;
+        }
 
-        Debug.Log($"[EndScreenUI] ShowResult: {result}");
-    }
-
-    public void Hide()
-    {
-        if (group == null) return;
-        group.alpha = 0f;
-        group.interactable = false;
-        group.blocksRaycasts = false;
-    }
-
-    public void ReturnToLobby()
-    {
-        // IMPORTANT: undo the global freeze
-        Time.timeScale = 1f;
-        SceneManager.LoadScene("MainMenuV2");
+        public void ReturnToLobby()
+        {
+            // IMPORTANT: undo the global freeze
+            Time.timeScale = 1f;
+            SceneManager.LoadScene("MainMenuV2");
+        }
     }
 }

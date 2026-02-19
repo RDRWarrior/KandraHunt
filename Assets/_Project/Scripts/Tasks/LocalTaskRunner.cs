@@ -94,6 +94,9 @@ namespace CosmereHunt.Tasks
             for (int i = 0; i < count; i++)
                 assigned.Add(temp[i]);
 
+            if (GlobalTaskProgress.Instance != null)
+                GlobalTaskProgress.Instance.ReportAssigned(assigned.Count);
+
             OnTasksAssigned?.Invoke();
             OnTasksChanged?.Invoke();
         }
@@ -113,6 +116,10 @@ namespace CosmereHunt.Tasks
                 if (t.targetId == nodeId)
                 {
                     completed.Add(t);
+
+                    if (GlobalTaskProgress.Instance != null)
+                        GlobalTaskProgress.Instance.ReportCompleted(1);
+
                     OnTasksChanged?.Invoke();
                     Debug.Log($"Task complete: {t.displayName} ({completed.Count}/{assigned.Count})");
                     return true;

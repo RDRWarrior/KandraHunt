@@ -9,8 +9,7 @@ namespace CosmereHunt.Core
         None = 0,
         KandraWin = 1,
         KandraLoss_Time = 2,
-        // (future) KandraLoss_AllEliminated = 3,
-        // (future) InquisitorWin = 4,
+        KandraLoss_Caught = 3,
     }
 
     /// Owns match lifecycle: Active -> Ended. Central place to trigger Win/Loss UI and freeze input.

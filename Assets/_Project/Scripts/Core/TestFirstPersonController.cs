@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityInput = UnityEngine.Input;
 
 namespace CosmereHunt.Core
 {
@@ -10,7 +11,7 @@ namespace CosmereHunt.Core
         public float gravity = -25f;
 
         [Header("Look")]
-        public Transform cameraPivot;          // assign a child CameraPivot
+        public Transform cameraPivot; // assign a child CameraPivot
         public float mouseSensitivity = 2f;
         public float pitchMin = -80f;
         public float pitchMax = 80f;
@@ -35,7 +36,7 @@ namespace CosmereHunt.Core
         private void Update()
         {
             // Unlock cursor for debugging
-            if (Input.GetKeyDown(KeyCode.Escape))
+            if (UnityInput.GetKeyDown(KeyCode.Escape))
             {
                 Cursor.lockState = CursorLockMode.None;
                 Cursor.visible = true;
@@ -47,8 +48,8 @@ namespace CosmereHunt.Core
 
         private void Look()
         {
-            float mx = Input.GetAxisRaw("Mouse X") * mouseSensitivity;
-            float my = Input.GetAxisRaw("Mouse Y") * mouseSensitivity;
+            float mx = UnityInput.GetAxisRaw("Mouse X") * mouseSensitivity;
+            float my = UnityInput.GetAxisRaw("Mouse Y") * mouseSensitivity;
 
             yaw += mx;
             pitch -= my;
@@ -62,8 +63,8 @@ namespace CosmereHunt.Core
 
         private void Move()
         {
-            float h = Input.GetAxisRaw("Horizontal");
-            float v = Input.GetAxisRaw("Vertical");
+            float h = UnityInput.GetAxisRaw("Horizontal");
+            float v = UnityInput.GetAxisRaw("Vertical");
 
             Vector3 move = (transform.right * h + transform.forward * v);
             move = Vector3.ClampMagnitude(move, 1f) * moveSpeed;
