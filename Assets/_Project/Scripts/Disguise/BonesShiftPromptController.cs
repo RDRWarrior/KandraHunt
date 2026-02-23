@@ -30,11 +30,6 @@ namespace CosmereHunt.Disguise
                         sm.SelectedLocalRole != null &&
                         sm.SelectedLocalRole.teamType == TeamType.Hunted);
 
-            // Dev support: forceTreatAsKandra on local player
-            var kh = FindObjectOfType<KandraHealth>();
-            if (!isKandra && kh != null && kh.forceTreatAsKandra)
-                isKandra = true;
-
             if (!isKandra)
             {
                 enabled = false;
@@ -76,19 +71,15 @@ namespace CosmereHunt.Disguise
 
         private Transform FindLocalPlayerTransform()
         {
-            var interactors = Object.FindObjectsOfType<PlayerInteractor>(true);
-            for (int i = 0; i < interactors.Length; i++)
-            {
-                var pi = interactors[i];
-                if (pi == null) continue;
-                if (!pi.gameObject.activeInHierarchy) continue;
+            // Multiplayer-safe: explicitly use LocalPlayerTag
+            var local = Object.FindObjectOfType<CosmereHunt.Core.LocalPlayerTag>(true);
+            if (local == null) return null;
 
-                var cc = pi.GetComponent<CharacterController>();
-                if (cc != null) return cc.transform;
+            // Prefer CharacterController root if present
+            var cc = local.GetComponentInChildren<CharacterController>(true);
+            if (cc != null) return cc.transform;
 
-                return pi.transform;
-            }
-            return null;
+            return local.transform;
         }
     }
 }

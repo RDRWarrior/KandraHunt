@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 7849687710622536032}
   - component: {fileID: 3835022768399880257}
   - component: {fileID: 718120190050597389}
-  m_Layer: 5
+  m_Layer: 7
   m_Name: Canvas_WorldPrompt
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -122,7 +122,7 @@ GameObject:
   - component: {fileID: 4481349157631163669}
   - component: {fileID: 710490769173741160}
   - component: {fileID: 2227183631109600642}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: NPC_Decoy
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -359,7 +359,7 @@ GameObject:
   - component: {fileID: 6724894069900854835}
   - component: {fileID: 6214751947675048222}
   - component: {fileID: 7041550903773883623}
-  m_Layer: 5
+  m_Layer: 7
   m_Name: Text_Prompt
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -492,7 +492,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5785753834312076912}
   - component: {fileID: 2982869121812700680}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Prompt
   m_TagString: Untagged
   m_Icon: {fileID: 0}

@@ -29,6 +29,11 @@ namespace CosmereHunt.Combat
         private bool isHunter;
         private Collider[] myColliders;
 
+        public int CoinsRemaining => coinsRemaining;
+
+        [Header("Physics")]
+        public LayerMask hitMask = ~0;
+
         private void Awake()
         {
             line = GetComponent<LineRenderer>();
@@ -182,7 +187,7 @@ namespace CosmereHunt.Combat
 
             Vector3 end = origin + dir * range;
 
-            if (Physics.Raycast(origin, dir, out RaycastHit hit, range, ~0, QueryTriggerInteraction.Ignore))
+            if (Physics.Raycast(origin, dir, out RaycastHit hit, range, hitMask, QueryTriggerInteraction.Ignore))
             {
                 end = hit.point;
 
@@ -209,7 +214,7 @@ namespace CosmereHunt.Combat
             Vector3 origin = cam.transform.position + cam.transform.forward * 0.1f;
             Vector3 dir = cam.transform.forward;
 
-            if (Physics.Raycast(origin, dir, out RaycastHit hit, range, ~0, QueryTriggerInteraction.Ignore))
+            if (Physics.Raycast(origin, dir, out RaycastHit hit, range, hitMask, QueryTriggerInteraction.Ignore))
             {
                 // Ignore self-hits (prevents self-stun)
                 if (myColliders != null)
@@ -242,7 +247,5 @@ namespace CosmereHunt.Combat
                     Debug.Log("[Coin] No hit (out of range / no LOS).");
             }
         }
-
-        public int CoinsRemaining => coinsRemaining;
     }
 }

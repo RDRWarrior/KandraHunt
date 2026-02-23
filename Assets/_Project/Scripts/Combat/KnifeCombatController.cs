@@ -15,6 +15,8 @@ namespace CosmereHunt.Combat
         public int maxDurability = 4;
         public int currentDurability = 4;
 
+        public int KnifeRemaining => currentDurability;
+
         [Header("Debug")]
         public bool debugLogs = true;
 
@@ -22,6 +24,10 @@ namespace CosmereHunt.Combat
         private Camera cam;
         private bool isHunter;
         private Collider[] myColliders;
+
+        [Header("Physics")]
+        public LayerMask hitMask = ~0;
+
 
         private void Start()
         {
@@ -101,13 +107,13 @@ namespace CosmereHunt.Combat
 
             // SphereCastAll is "a tube" forward. Much better than ray+overlap point.
             RaycastHit[] hits = Physics.SphereCastAll(
-                origin,
-                radius,
-                dir,
-                range,
-                ~0,
-                QueryTriggerInteraction.Ignore
-            );
+    origin,
+    radius,
+    dir,
+    range,
+    hitMask,
+    QueryTriggerInteraction.Ignore
+);
 
             if (hits == null || hits.Length == 0)
             {

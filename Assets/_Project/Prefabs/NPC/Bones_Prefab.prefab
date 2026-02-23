@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 9081226831429922072}
   - component: {fileID: 4386696411416050965}
   - component: {fileID: 3629240114766566745}
-  m_Layer: 5
+  m_Layer: 9
   m_Name: Text_Prompt
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -146,7 +146,7 @@ GameObject:
   - component: {fileID: 2693561954848199213}
   - component: {fileID: 6925741994764493580}
   - component: {fileID: 4979927637507135993}
-  m_Layer: 5
+  m_Layer: 9
   m_Name: Canvas_WorldPrompt
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -246,7 +246,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2415843874087445741}
   - component: {fileID: 3904555761758839540}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: Prompt
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -299,7 +299,8 @@ GameObject:
   - component: {fileID: 319575264244054305}
   - component: {fileID: -8860840818575861867}
   - component: {fileID: -5419208287857979620}
-  m_Layer: 0
+  - component: {fileID: 3502945011888837848}
+  m_Layer: 9
   m_Name: Bones_Prefab
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -421,3 +422,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c46e2af67394456499cfe7aeed32a7d7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  showRange: 2
+  shiftKey: 102
+  debugLogs: 0
+--- !u!114 &3502945011888837848
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7939028559298229535}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4e93d37fcc03a94a814df41d1fba986, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  showRange: 2
+  inspectKey: 108
+  debugLogs: 0

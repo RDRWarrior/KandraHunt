@@ -43,10 +43,10 @@ namespace CosmereHunt.Core
             }
             else
             {
-                // Kandra should never see or be blocked by the entry gate
-                if (uiRoot != null) uiRoot.SetActive(false);
-                if (gateCollider != null) gateCollider.enabled = false;
-                if (gateObject != null) gateObject.SetActive(false);
+                // Kandra sees the gate and is also blocked until release (shared barrier)
+                if (uiRoot != null) uiRoot.SetActive(false); // Kandra doesn't see the countdown UI
+                if (gateCollider != null) gateCollider.enabled = true;
+                if (gateObject != null) gateObject.SetActive(true);
             }
         }
 
@@ -75,13 +75,12 @@ namespace CosmereHunt.Core
                 }
             }
 
-            // Extra safety: Kandra can never be blocked, even if something got toggled
-            if (!isHunter)
-            {
-                if (gateCollider != null) gateCollider.enabled = false;
-                if (gateObject != null) gateObject.SetActive(false);
-                if (uiRoot != null) uiRoot.SetActive(false);
-            }
+            //if (!isHunter)
+            //{
+                //if (gateCollider != null) gateCollider.enabled = false;
+                //if (gateObject != null) gateObject.SetActive(true); // <-- keep visible
+                //if (uiRoot != null) uiRoot.SetActive(false);
+            //}
         }
 
         private void OpenAndHide()

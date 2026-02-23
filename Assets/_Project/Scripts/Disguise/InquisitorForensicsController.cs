@@ -7,7 +7,7 @@ namespace CosmereHunt.Disguise
     public class InquisitorForensicsController : MonoBehaviour
     {
         [Header("Input")]
-        public KeyCode inspectKey = KeyCode.F;
+        public KeyCode inspectKey = KeyCode.L;
 
         [Header("Range")]
         public float inspectRange = 2.0f;
@@ -34,8 +34,11 @@ namespace CosmereHunt.Disguise
             if (!isHunter && !devForceEnable)
                 enabled = false;
 
+            if (sm != null && sm.CurrentMatchConfig != null)
+                despawnAfterInspectSeconds = Mathf.Max(0.1f, sm.CurrentMatchConfig.inspectedRemainsDespawnSeconds);
+
             if (debugLogs)
-                Debug.Log($"[Forensics] Start: isHunter={isHunter}, devForceEnable={devForceEnable}, enabled={enabled}, key={inspectKey}");
+                Debug.Log($"[Forensics] Start: ... despawn={despawnAfterInspectSeconds} ...");
         }
 
         private void Update()

@@ -122,6 +122,7 @@ namespace CosmereHunt.Tasks
 
                     OnTasksChanged?.Invoke();
                     Debug.Log($"Task complete: {t.displayName} ({completed.Count}/{assigned.Count})");
+
                     return true;
                 }
             }

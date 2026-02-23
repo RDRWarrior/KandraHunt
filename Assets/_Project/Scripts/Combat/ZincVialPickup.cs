@@ -66,6 +66,8 @@ namespace CosmereHunt.Combat
             if (started) return;
             started = true;
 
+            ApplyConfigInterval();
+
             if (debugLogs) Debug.Log("[ZincVialPowerup] Hunters released -> starting first spawn timer.");
             StartSpawnTimer();
         }
@@ -121,6 +123,23 @@ namespace CosmereHunt.Combat
             // Pickup-driven respawn cycle:
             if (debugLogs) Debug.Log("[ZincVialPowerup] Picked up -> despawn + restart timer.");
             StartSpawnTimer();
+        }
+
+        private void ApplyConfigInterval()
+        {
+            var sm = ScenarioManager.Instance;
+            if (sm != null && sm.CurrentMatchConfig != null)
+            {
+                intervalSeconds = Mathf.Max(0.1f, sm.CurrentMatchConfig.tinRespawnSeconds);
+
+                if (debugLogs)
+                    Debug.Log($"[ZincVialPowerup] Using MatchConfig tinRespawnSeconds={intervalSeconds}");
+            }
+            else
+            {
+                if (debugLogs)
+                    Debug.LogWarning("[ZincVialPowerup] No MatchConfig found; using inspector intervalSeconds.");
+            }
         }
 
         private bool TryGrantCharge(Collider other)

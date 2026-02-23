@@ -20,6 +20,11 @@ namespace CosmereHunt.Combat
         [Header("Debug")]
         public bool debugLogs = true;
 
+        public bool HasCharge => hasCharge;
+
+        [Header("Physics")]
+        public LayerMask hitMask = ~0;
+
         // Called by ZincVialPowerup
         public bool TryGiveCharge()
         {
@@ -48,11 +53,11 @@ namespace CosmereHunt.Combat
             hasCharge = false;
 
             Collider[] hits = Physics.OverlapSphere(
-                transform.position,
-                radius,
-                ~0,
-                QueryTriggerInteraction.Ignore
-            );
+    transform.position,
+    radius,
+    hitMask,
+    QueryTriggerInteraction.Ignore
+);
 
             int revealed = 0;
             int resisted = 0;

@@ -25,6 +25,8 @@ namespace CosmereHunt.Tasks
         public bool devAssumeOneKandra = true; // single-player dev assumption
         private bool bootstrapped;
 
+        private Coroutine bootstrapRoutine;
+
         private void Awake()
         {
             if (Instance != null && Instance != this) { Destroy(gameObject); return; }
@@ -44,7 +46,13 @@ namespace CosmereHunt.Tasks
         private void Start()
         {
             if (devBootstrapFromMatchConfig)
+            {
                 TryBootstrapTotalAssigned();
+
+                // If ScenarioManager wasn't ready yet, keep retrying until it is.
+                if (totalAssigned <= 0 && bootstrapRoutine == null)
+                    bootstrapRoutine = StartCoroutine(BootstrapRetry());
+            }
         }
 
         public void ReportAssigned(int count)
@@ -55,10 +63,21 @@ namespace CosmereHunt.Tasks
 
         public void ReportCompleted(int count)
         {
-            totalCompleted += Mathf.Max(0, count);
-            totalCompleted = Mathf.Clamp(totalCompleted, 0, totalAssigned);
+            int remainingBefore = Remaining;
+            int add = Mathf.Max(0, count);
 
-            if (debugLogs) Debug.Log($"[GlobalTaskProgress] Completed +{count} => T={totalAssigned}, C={totalCompleted}, R={Remaining}");
+            // Only apply up to remaining
+            int applied = Mathf.Min(add, remainingBefore);
+            if (applied <= 0)
+            {
+                if (debugLogs) Debug.Log($"[GlobalTaskProgress] Completed ignored (no remaining). T={totalAssigned}, C={totalCompleted}");
+                return;
+            }
+
+            totalCompleted += applied;
+
+            if (debugLogs)
+                Debug.Log($"[GlobalTaskProgress] Completed +{applied} => T={totalAssigned}, C={totalCompleted}, R={Remaining}");
 
             CheckHalfThreshold();
         }
@@ -79,21 +98,38 @@ namespace CosmereHunt.Tasks
             }
         }
 
+        private System.Collections.IEnumerator BootstrapRetry()
+        {
+            while (totalAssigned <= 0)
+            {
+                TryBootstrapTotalAssigned();
+                yield return new WaitForSeconds(0.25f);
+            }
+
+            if (debugLogs)
+                Debug.Log($"[GlobalTaskProgress] BootstrapRetry success: totalAssigned={totalAssigned}");
+
+            bootstrapRoutine = null;
+        }
+
         public int Remaining => Mathf.Max(0, totalAssigned - totalCompleted);
 
         private void TryBootstrapTotalAssigned()
         {
             if (bootstrapped) return;
-            bootstrapped = true;
 
             // Only bootstrap if we still don't have tasks assigned
-            if (totalAssigned > 0) return;
+            if (totalAssigned > 0)
+            {
+                bootstrapped = true;
+                return;
+            }
 
             var sm = CosmereHunt.Core.ScenarioManager.Instance;
             if (sm == null || sm.CurrentMatchConfig == null)
             {
                 if (debugLogs) Debug.LogWarning("[GlobalTaskProgress] Bootstrap skipped: no ScenarioManager/MatchConfig.");
-                return;
+                return; // IMPORTANT: do NOT set bootstrapped yet
             }
 
             int perKandra = Mathf.Max(0, sm.CurrentMatchConfig.tasksPerHunted);
@@ -106,6 +142,7 @@ namespace CosmereHunt.Tasks
             }
 
             ReportAssigned(total);
+            bootstrapped = true;
 
             if (debugLogs) Debug.Log($"[GlobalTaskProgress] Bootstrapped totalAssigned={total} from MatchConfig.");
         }

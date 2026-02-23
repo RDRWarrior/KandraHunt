@@ -9,7 +9,7 @@ namespace CosmereHunt.Disguise
     {
         [Header("Prompt")]
         public float showRange = 2.0f;
-        public KeyCode inspectKey = KeyCode.X;
+        public KeyCode inspectKey = KeyCode.L;
 
         [Header("Debug")]
         public bool debugLogs = false;
@@ -82,24 +82,15 @@ namespace CosmereHunt.Disguise
 
         private Transform FindLocalPlayerTransform()
         {
-            // Multiplayer-safe assumption: "local player" is the actor that has PlayerInteractor.
-            // In your dev scene, Player_Test fits this; dummies won't.
-            var interactors = Object.FindObjectsOfType<PlayerInteractor>(true);
+            // Multiplayer-safe: local player is explicitly tagged
+            var local = Object.FindObjectOfType<CosmereHunt.Core.LocalPlayerTag>(true);
+            if (local == null) return null;
 
-            for (int i = 0; i < interactors.Length; i++)
-            {
-                var pi = interactors[i];
-                if (pi == null) continue;
-                if (!pi.gameObject.activeInHierarchy) continue;
+            // Prefer the CharacterController root if present
+            var cc = local.GetComponentInChildren<CharacterController>(true);
+            if (cc != null) return cc.transform;
 
-                // Prefer something that looks like a controllable player root
-                var cc = pi.GetComponent<CharacterController>();
-                if (cc != null) return cc.transform;
-
-                return pi.transform;
-            }
-
-            return null;
+            return local.transform;
         }
     }
 }
