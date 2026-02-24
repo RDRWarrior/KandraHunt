@@ -11,7 +11,10 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/MainMenuV2.unity
     guid: 6a84492e1735d894694d8e02e28bc620
-  - enabled: 1
+  - enabled: 0
     path: Assets/_Project/Scenes/Ballroom_Cross.unity
     guid: d33c04eef2f713340ae260fe689892c1
+  - enabled: 1
+    path: Assets/_Project/Scenes/Ballroom_Charlie.unity
+    guid: 0263a2702cde0d944baceb033c6c5774
   m_configObjects: {}

@@ -247,9 +247,7 @@ MonoBehaviour:
   idleTimeRange: {x: 1.5, y: 5}
   samplesPerMove: 8
   failedPickBackoffSeconds: 0.75
-  allowedVolumes:
-  - {fileID: 0}
-  - {fileID: 0}
+  allowedVolumes: []
   debugLogs: 0
   state: 0
 --- !u!114 &4481458860376586653

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Scenario_KandraBall
   m_EditorClassIdentifier: 
   scenarioName: Kandra Capture
-  sceneName: Ballroom_Cross
+  sceneName: Ballroom_Charlie
   hunterRole: {fileID: 11400000, guid: cb2bf07c2b1fbfe4486290130475f92f, type: 2}
   huntedRole: {fileID: 11400000, guid: d639d52493a260c47be41f7d9520fe97, type: 2}
   taskPool: {fileID: 11400000, guid: c74a468156f37514ca61f47adcbf62e3, type: 2}
