@@ -67,14 +67,12 @@ namespace CosmereHunt.Disguise
             {
                 prompt.SnapAbove(transform);
 
-                // Only refresh when becoming visible (avoids re-setting text every frame)
-                if (!wasVisible)
-                    prompt.Show($"Press {inspectKey} to Inspect");
+                // Always refresh while in range (prevents “must re-enter” bugs)
+                prompt.Show($"Press {inspectKey} to Inspect");
             }
             else
             {
-                if (wasVisible)
-                    prompt.Hide();
+                prompt.Hide();
             }
 
             wasVisible = shouldShow;

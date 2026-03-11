@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Task_ConversePrisoner
   m_EditorClassIdentifier: 
   taskId: converse_prisoner
-  displayName: Converse with prisoner
+  displayName: Converse with the prisoner
   durationSeconds: 16
   targetType: 0
   targetId: prisoner_cell

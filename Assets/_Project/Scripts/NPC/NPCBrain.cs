@@ -26,6 +26,16 @@ namespace CosmereHunt.NPC
         private float timer;
         private NPCMover_NavMesh mover;
 
+        [Header("Curve Movement")]
+        [Tooltip("Chance to use a curved 2-step move instead of a direct move.")]
+        [Range(0f, 1f)] public float curveChance = 0.85f;
+
+        [Tooltip("How strong the sideways offset is, in meters.")]
+        public Vector2 curveOffsetRange = new Vector2(0.6f, 1.8f);
+
+        [Tooltip("How far along the path to place the intermediate point (0.3 = early, 0.6 = later).")]
+        public Vector2 curveAlongRange = new Vector2(0.35f, 0.65f);
+
         private void Awake()
         {
             mover = GetComponent<NPCMover_NavMesh>();
@@ -94,10 +104,49 @@ namespace CosmereHunt.NPC
                 // Use a modest maxDistance so we don't “jump” far outside the volume.
                 if (NavMesh.SamplePosition(candidate, out var hit, 2f, NavMesh.AllAreas))
                 {
-                    mover.MoveTo(hit.position);
-                    state = NPCState.Moving;
+                    Vector3 final = hit.position;
 
-                    if (debugLogs) Debug.Log($"[NPCBrain] {name} roaming in {vol.name} -> {hit.position}");
+                    // Sometimes just go direct (keeps variety)
+                    if (Random.value > curveChance)
+                    {
+                        mover.MoveTo(final);
+                        state = NPCState.Moving;
+                        return;
+                    }
+
+                    // Build an intermediate point to create a gentle arc
+                    Vector3 start = transform.position;
+                    Vector3 toFinal = final - start;
+                    toFinal.y = 0f;
+
+                    if (toFinal.sqrMagnitude < 0.25f)
+                    {
+                        mover.MoveTo(final);
+                        state = NPCState.Moving;
+                        return;
+                    }
+
+                    Vector3 dir = toFinal.normalized;
+                    // Perpendicular left/right
+                    Vector3 side = Vector3.Cross(Vector3.up, dir) * (Random.value < 0.5f ? -1f : 1f);
+
+                    float alongT = Random.Range(curveAlongRange.x, curveAlongRange.y);
+                    float sideMag = Random.Range(curveOffsetRange.x, curveOffsetRange.y);
+
+                    Vector3 intermediate = start + dir * (toFinal.magnitude * alongT) + side * sideMag;
+
+                    // Snap intermediate to NavMesh near it
+                    if (NavMesh.SamplePosition(intermediate, out var midHit, 2f, NavMesh.AllAreas))
+                    {
+                        mover.MoveVia(midHit.position, final);
+                    }
+                    else
+                    {
+                        // Fallback to direct move if intermediate isn't valid
+                        mover.MoveTo(final);
+                    }
+
+                    state = NPCState.Moving;
                     return;
                 }
             }

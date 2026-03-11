@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Task_OverhearServants
   m_EditorClassIdentifier: 
   taskId: overhear_servants
-  displayName: Overhear servants
+  displayName: Overhear the servants
   durationSeconds: 16
   targetType: 0
-  targetId: obligator
+  targetId: overhear_servant
   locationHint: 

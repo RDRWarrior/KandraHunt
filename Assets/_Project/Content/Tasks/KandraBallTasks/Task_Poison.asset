@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Task_Poison
   m_EditorClassIdentifier: 
   taskId: poison
-  displayName: Poison
+  displayName: Poison the food
   durationSeconds: 16
   targetType: 0
   targetId: poison_food

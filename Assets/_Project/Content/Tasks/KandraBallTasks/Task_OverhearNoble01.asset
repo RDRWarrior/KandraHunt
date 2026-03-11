@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Task_OverhearNoble01
   m_EditorClassIdentifier: 
   taskId: overhear_noble01
-  displayName: Overhear Noble
+  displayName: Overhear the Nobles
   durationSeconds: 16
   targetType: 0
-  targetId: conversation
+  targetId: overhear_noble
   locationHint: 

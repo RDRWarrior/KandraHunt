@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Task_Drink
   m_EditorClassIdentifier: 
   taskId: drink
-  displayName: Drink
+  displayName: Enjoy a drink
   durationSeconds: 16
   targetType: 0
-  targetId: bar
+  targetId: drink_bar
   locationHint: 

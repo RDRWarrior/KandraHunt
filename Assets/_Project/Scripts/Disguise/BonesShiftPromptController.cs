@@ -58,12 +58,13 @@ namespace CosmereHunt.Disguise
             if (shouldShow)
             {
                 prompt.SnapAbove(transform);
-                if (!wasVisible)
-                    prompt.Show($"Press {shiftKey} to Shift");
+
+                // Always refresh while in range (prevents “must re-enter” bugs)
+                prompt.Show($"Press {shiftKey} to Shift");
             }
             else
             {
-                if (wasVisible) prompt.Hide();
+                prompt.Hide();
             }
 
             wasVisible = shouldShow;

@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Task_Inspect
   m_EditorClassIdentifier: 
   taskId: inspect
-  displayName: Inspect
+  displayName: Search the Noble's study
   durationSeconds: 16
   targetType: 0
-  targetId: obligator
+  targetId: inspection
   locationHint: 

@@ -7,6 +7,10 @@ namespace CosmereHunt.Disguise
         [Header("Identity left behind")]
         public string priorIdentityId;
 
+        [Header("Visual snapshot")]
+        public Material identityMaterial;
+        public Color identityColor = Color.white;
+
         [Header("Timing")]
         public float droppedAtTime;
 

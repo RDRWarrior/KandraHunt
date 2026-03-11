@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Task_Pray
   m_EditorClassIdentifier: 
   taskId: pray
-  displayName: Pray
+  displayName: Pray to the Lord Ruler
   durationSeconds: 16
   targetType: 0
   targetId: prayer

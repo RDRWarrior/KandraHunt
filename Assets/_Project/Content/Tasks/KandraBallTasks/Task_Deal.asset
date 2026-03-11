@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Task_Deal
   m_EditorClassIdentifier: 
   taskId: deal
-  displayName: Deal
+  displayName: Make a deal with an obligator
   durationSeconds: 16
   targetType: 0
   targetId: obligator

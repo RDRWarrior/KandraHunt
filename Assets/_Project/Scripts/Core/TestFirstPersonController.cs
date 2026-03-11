@@ -24,17 +24,18 @@ namespace CosmereHunt.Core
         private void Awake()
         {
             cc = GetComponent<CharacterController>();
-
-            // Start yaw from current facing
             yaw = transform.eulerAngles.y;
 
-            // Lock cursor for FPS look
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
         }
 
         private void Update()
         {
+            // If pause menu is open, do not process FPS input
+            if (CosmereHunt.UI.PauseMenuController.IsPaused)
+                return;
+
             // Unlock cursor for debugging
             if (UnityInput.GetKeyDown(KeyCode.Escape))
             {

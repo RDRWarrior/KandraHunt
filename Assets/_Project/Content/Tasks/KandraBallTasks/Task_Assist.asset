@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Task_Assist
   m_EditorClassIdentifier: 
   taskId: assist
-  displayName: Assist
+  displayName: Assist in the kitchen
   durationSeconds: 16
   targetType: 0
   targetId: kitchen_prep

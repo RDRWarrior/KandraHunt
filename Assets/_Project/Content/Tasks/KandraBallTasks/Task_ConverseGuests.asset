@@ -16,5 +16,5 @@ MonoBehaviour:
   displayName: Converse with guests
   durationSeconds: 16
   targetType: 0
-  targetId: conversation
+  targetId: guest_conversation
   locationHint: 

@@ -407,6 +407,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   priorIdentityId: 
+  identityMaterial: {fileID: 0}
+  identityColor: {r: 1, g: 1, b: 1, a: 1}
   droppedAtTime: 0
   inspected: 0
   inspectedAtTime: 0

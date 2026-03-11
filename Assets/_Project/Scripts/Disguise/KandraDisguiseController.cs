@@ -24,6 +24,16 @@ namespace CosmereHunt.Disguise
         private Renderer myRenderer;
         private string currentIdentityId = "KANDRA_BASE";
 
+        [Header("Base Identity (spawn random)")]
+        public bool assignRandomBaseOnStart = true;
+        public Material nobleMaterial;
+        public Material servantMaterial;
+        public Material guardMaterial;
+
+        [Header("Bones Placement")]
+        public LayerMask groundMask;
+
+
         private void Awake()
         {
             myRenderer = GetComponentInChildren<Renderer>(true);
@@ -141,14 +151,29 @@ namespace CosmereHunt.Disguise
         {
             if (bones == null) return;
 
+            // Leave bones of our current identity
             DropBones();
 
-            // Restore base / previous identity for now
+            // Restore identity string
             currentIdentityId = string.IsNullOrWhiteSpace(bones.priorIdentityId) ? "UNKNOWN" : bones.priorIdentityId;
 
-            if (debugLogs) Debug.Log($"[KandraDisguise] Shifted into bones identity '{currentIdentityId}'. Consuming bones.");
+            if (myRenderer == null)
+                myRenderer = GetComponentInChildren<Renderer>(true);
 
-            // Consume the bones used for shifting so you can't spam and so evidence count stays stable
+            if (myRenderer != null)
+            {
+                if (bones.identityMaterial != null)
+                {
+                    myRenderer.material = bones.identityMaterial; // apply visual identity
+                }
+                else
+                {
+                    myRenderer.material.color = bones.identityColor; // fallback
+                }
+            }
+
+            if (debugLogs) Debug.Log($"[KandraDisguise] Shifted into bones identity '{currentIdentityId}'.");
+
             Destroy(bones.gameObject);
         }
 
@@ -157,15 +182,39 @@ namespace CosmereHunt.Disguise
         {
             if (bonesPrefab == null) return;
 
-            var go = Instantiate(bonesPrefab, transform.position, transform.rotation);
+            if (myRenderer == null)
+                myRenderer = GetComponentInChildren<Renderer>(true);
+
+            Vector3 spawnPos = transform.position;
+
+            // Raycast only against Ground layer
+            if (Physics.Raycast(transform.position + Vector3.up * 1f,
+                                Vector3.down,
+                                out RaycastHit hit,
+                                5f,
+                                groundMask,
+                                QueryTriggerInteraction.Ignore))
+            {
+                spawnPos = hit.point + Vector3.up * 0.02f;
+            }
+
+            var go = Instantiate(bonesPrefab, spawnPos, Quaternion.identity);
+
             var bones = go.GetComponent<BonesRemains>();
             if (bones != null)
             {
                 bones.priorIdentityId = currentIdentityId;
                 bones.droppedAtTime = Time.time;
+
+                if (myRenderer != null)
+                {
+                    bones.identityMaterial = myRenderer.material;
+                    bones.identityColor = myRenderer.material.color;
+                }
             }
 
-            if (debugLogs) Debug.Log($"[KandraDisguise] Dropped bones for '{currentIdentityId}'.");
+            if (debugLogs)
+                Debug.Log($"[KandraDisguise] Dropped bones for '{currentIdentityId}'.");
         }
 
         private void ApplyIdentity(CorpseIdentity corpse)
@@ -191,6 +240,39 @@ namespace CosmereHunt.Disguise
             if (worldPromptText == null) return;
             worldPromptText.gameObject.SetActive(on);
             if (on) worldPromptText.text = msg;
+        }
+
+        private void Start()
+        {
+            var kh = GetComponent<KandraHealth>();
+            if (kh == null || !kh.IsActiveKandra) return;
+
+            if (!assignRandomBaseOnStart) return;
+
+            // If you didn't assign in inspector, try pulling from NPCSpawner
+            if (nobleMaterial == null || servantMaterial == null || guardMaterial == null)
+            {
+                var spawner = FindObjectOfType<CosmereHunt.NPC.NPCSpawner>();
+                if (spawner != null)
+                {
+                    nobleMaterial = spawner.nobleMaterial;
+                    servantMaterial = spawner.servantMaterial;
+                    guardMaterial = spawner.guardMaterial;
+                }
+            }
+
+            var pick = Random.Range(0, 3);
+            Material m = (pick == 0) ? nobleMaterial : (pick == 1) ? servantMaterial : guardMaterial;
+
+            if (m == null || myRenderer == null)
+            {
+                Debug.LogWarning("[KandraDisguise] Random base material missing.");
+                return;
+            }
+
+            myRenderer.material = m;
+
+            currentIdentityId = (pick == 0) ? "NOBLE" : (pick == 1) ? "SERVANT" : "GUARD";
         }
     }
 }

@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Task_Eat
   m_EditorClassIdentifier: 
   taskId: eat
-  displayName: Eat
+  displayName: Eat some food
   durationSeconds: 16
   targetType: 0
-  targetId: bar
+  targetId: eat_bar
   locationHint: 

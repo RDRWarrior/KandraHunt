@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Task_OverhearGuards
   m_EditorClassIdentifier: 
   taskId: overhear_guards
-  displayName: Overhear guards
+  displayName: Overhear the guard
   durationSeconds: 16
   targetType: 0
-  targetId: conversation
+  targetId: overhear_guard
   locationHint: 

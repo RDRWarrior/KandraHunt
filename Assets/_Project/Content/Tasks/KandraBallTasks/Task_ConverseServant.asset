@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Task_ConverseServant
   m_EditorClassIdentifier: 
   taskId: converse_servant
-  displayName: Converse with servant
+  displayName: Converse with a servant
   durationSeconds: 16
   targetType: 0
   targetId: kitchen_prep
